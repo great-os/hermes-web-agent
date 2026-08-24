@@ -2,6 +2,14 @@
   "name": "hermes-web-agent",
   "version": "0.1.0",
   "description": "A zero-dependency, persistent DeepSeek coding agent with a multi-workspace Web UI.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/great-os/hermes-web-agent.git"
+  },
+  "homepage": "https://github.com/great-os/hermes-web-agent#readme",
+  "bugs": {
+    "url": "https://github.com/great-os/hermes-web-agent/issues"
+  },
   "type": "module",
   "bin": {
     "hermes-web": "bin/hermes-web.js"

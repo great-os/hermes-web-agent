@@ -9,12 +9,10 @@ Hermes Web Agent follows the core Hermes-style agent loop: the model inspects a 
 Node.js 20 or newer is required.
 
 ```sh
-npm install -g .
+npm install -g hermes-web-agent
 export DEEPSEEK_API_KEY="your-key"
 hermes-web
 ```
-
-The package name `hermes-web-agent` is currently available on npm. After this project is published, installation becomes `npm install -g hermes-web-agent`; this repository does not claim that it has already been published.
 
 The server listens on `0.0.0.0:3030` and prints authenticated local and LAN URLs. Open one of those URLs in a browser. A random access token is created on first start and stored at `~/.hermes-web/auth-token` with mode `0600`.
 
@@ -22,8 +20,7 @@ The server listens on `0.0.0.0:3030` and prints authenticated local and LAN URLs
 
 ```sh
 pkg install nodejs
-cd /path/to/hermes-web-agent
-npm install -g .
+npm install -g hermes-web-agent
 export DEEPSEEK_API_KEY="your-key"
 hermes-web
 ```
