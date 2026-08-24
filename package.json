@@ -1,0 +1,32 @@
+{
+  "name": "hermes-web-agent",
+  "version": "0.1.0",
+  "description": "A zero-dependency, persistent DeepSeek coding agent with a multi-workspace Web UI.",
+  "type": "module",
+  "bin": {
+    "hermes-web": "bin/hermes-web.js"
+  },
+  "files": [
+    "bin",
+    "public",
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node bin/hermes-web.js",
+    "test": "node --test",
+    "check": "node --check bin/hermes-web.js && node --check src/*.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "agent",
+    "deepseek",
+    "hermes",
+    "termux",
+    "webui"
+  ],
+  "license": "MIT"
+}

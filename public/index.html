@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8fa">
+  <title>Hermes Web Agent</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="mobile-bar">
+      <button class="icon-button mobile-only" id="show-workspaces" type="button" title="Workspaces" aria-label="Open workspaces">☰</button>
+      <div class="mobile-title">Hermes Web</div>
+      <button class="icon-button mobile-only" id="show-sessions" type="button" title="Sessions" aria-label="Open sessions">☷</button>
+    </header>
+
+    <aside class="workspace-panel panel" aria-label="Workspaces">
+      <div class="brand-row">
+        <div class="brand-mark">H</div>
+        <div>
+          <div class="brand-name">Hermes Web</div>
+          <div class="brand-subtitle">DeepSeek agent</div>
+        </div>
+      </div>
+      <div class="panel-heading">
+        <span>Workspaces</span>
+        <button class="icon-button" id="add-workspace" type="button" title="Add workspace" aria-label="Add workspace">＋</button>
+      </div>
+      <nav class="item-list" id="workspace-list"></nav>
+      <button class="service-status" id="open-status" type="button">
+        <span class="status-dot" id="service-dot"></span>
+        <span id="service-label">Connecting</span>
+        <span class="service-version" id="service-version"></span>
+      </button>
+    </aside>
+
+    <aside class="session-panel panel" aria-label="Sessions">
+      <div class="panel-heading session-heading">
+        <div class="heading-copy">
+          <strong id="workspace-title">No workspace</strong>
+          <span id="workspace-path"></span>
+        </div>
+        <button class="icon-button" id="add-session" type="button" title="New session" aria-label="New session" disabled>＋</button>
+      </div>
+      <nav class="item-list session-list" id="session-list"></nav>
+      <div class="empty-panel" id="session-empty">Choose or add a workspace.</div>
+    </aside>
+
+    <main class="chat-panel" id="chat-panel">
+      <header class="chat-header">
+        <div class="chat-title-block">
+          <h1 id="session-title">Hermes Web Agent</h1>
+          <div class="session-meta" id="session-meta">Choose a workspace to begin.</div>
+        </div>
+        <span class="status-badge idle" id="session-status">Idle</span>
+      </header>
+
+      <section class="timeline" id="timeline" aria-live="polite">
+        <div class="welcome-state" id="welcome-state">
+          <div class="welcome-mark">H</div>
+          <h2>Ready when you are</h2>
+          <p>Add a server folder as a workspace, then start a session.</p>
+          <button class="primary-button" id="welcome-add-workspace" type="button">Add workspace</button>
+        </div>
+      </section>
+
+      <form class="composer" id="composer">
+        <div class="draft-intro" id="draft-intro" hidden>
+          <div class="welcome-mark">H</div>
+          <div>
+            <h2>New session</h2>
+          </div>
+        </div>
+        <div class="draft-context" id="draft-context" hidden>
+          <label class="draft-workspace-field">
+            <span>Workspace</span>
+            <select id="draft-workspace" aria-label="Workspace"></select>
+          </label>
+        </div>
+        <div class="composer-box">
+          <textarea id="prompt" rows="1" maxlength="100000" placeholder="Ask Hermes to work in this folder…" disabled></textarea>
+          <div class="composer-actions">
+            <label class="bash-toggle" id="draft-bash-control" title="Allow Bash commands" hidden>
+              <input id="draft-allow-bash" type="checkbox" checked>
+              <span>Bash</span>
+            </label>
+            <span class="composer-hint" id="composer-hint">No session selected</span>
+            <label class="model-picker" id="draft-model-control" hidden>
+              <span class="sr-only">Model</span>
+              <select id="draft-model" aria-label="Model"></select>
+            </label>
+            <button class="secondary-button danger-text" id="stop-session" type="button" hidden>Stop</button>
+            <button class="primary-button send-button" id="send-message" type="submit" title="Send" aria-label="Send" disabled>↑</button>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+  <button class="mobile-scrim" id="mobile-scrim" type="button" aria-label="Close navigation"></button>
+
+  <dialog id="workspace-dialog">
+    <form class="dialog-form" id="workspace-form">
+      <div class="dialog-heading">
+        <div>
+          <h2>Add workspace</h2>
+          <p>Select a folder on the machine running Hermes Web.</p>
+        </div>
+        <button class="icon-button dialog-close" type="button" data-close="workspace-dialog" aria-label="Close">×</button>
+      </div>
+      <label>
+        <span>Name</span>
+        <input id="workspace-name-input" type="text" maxlength="80" placeholder="Optional">
+      </label>
+      <label>
+        <span>Folder path</span>
+        <div class="path-input-row">
+          <input id="workspace-path-input" type="text" required autocomplete="off" placeholder="/data/data/com.termux/files/home/project">
+          <button class="secondary-button" id="browse-folders" type="button">Browse</button>
+        </div>
+      </label>
+      <div class="dialog-actions">
+        <button class="secondary-button" type="button" data-close="workspace-dialog">Cancel</button>
+        <button class="primary-button" type="submit">Add workspace</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="folder-dialog" class="folder-dialog">
+    <div class="dialog-form">
+      <div class="dialog-heading">
+        <div>
+          <h2>Choose folder</h2>
+          <p class="directory-path" id="directory-path"></p>
+        </div>
+        <button class="icon-button dialog-close" type="button" data-close="folder-dialog" aria-label="Close">×</button>
+      </div>
+      <div class="directory-toolbar">
+        <button class="secondary-button" id="directory-up" type="button">↑ Parent</button>
+        <button class="primary-button" id="select-directory" type="button">Select this folder</button>
+      </div>
+      <div class="directory-list" id="directory-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="auth-dialog">
+    <form class="dialog-form" id="auth-form">
+      <div class="dialog-heading">
+        <div>
+          <h2>Connect to Hermes Web</h2>
+          <p>Enter the access token printed by the server.</p>
+        </div>
+      </div>
+      <label>
+        <span>Access token</span>
+        <input id="auth-token-input" type="password" required autocomplete="current-password">
+      </label>
+      <div class="dialog-actions">
+        <button class="primary-button" type="submit">Connect</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="status-dialog">
+    <div class="dialog-form">
+      <div class="dialog-heading">
+        <h2>Service status</h2>
+        <button class="icon-button dialog-close" type="button" data-close="status-dialog" aria-label="Close">×</button>
+      </div>
+      <dl class="status-grid">
+        <dt>Version</dt><dd id="status-version">—</dd>
+        <dt>DeepSeek API</dt><dd id="status-api">—</dd>
+        <dt>Authentication</dt><dd id="status-auth">—</dd>
+      </dl>
+      <div class="dialog-actions">
+        <button class="secondary-button" id="forget-token" type="button">Forget token</button>
+        <button class="primary-button" type="button" data-close="status-dialog">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
